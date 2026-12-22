@@ -9,7 +9,7 @@ const VIEWS = ["the-lat", "hoc", "ghep-cap", "thi-thu", "so-do"];
 // S: tiến độ, lưu lâu dài. c[id] = [mức 0–6, hạn ôn, lần học cuối, số lần sai]
 // U: màn hình đang mở, chỉ lưu trên trình duyệt này.
 let S = { c: {}, exam: { d: "", t: 0 }, reset: 0, best: {} };
-let U = { view: "", topic: 0, core: false, ses: null, test: null, match: null, set: Object.keys(PAIRS)[0], sel: "ATT", hide: false };
+let U = { view: "", topic: 0, core: false, ses: null, test: null, match: null, set: Object.keys(PAIRS)[0], sel: "ATT", hide: false, mute: false };
 const KS = "hoc-kl-v2", KU = "hoc-kl-u";
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -89,9 +89,36 @@ function pick(n) {
 const mastery = cs => cs.length ? cs.reduce((s, c) => s + Math.min(3, Math.max(0, lvl(c.id))) / 3, 0) / cs.length : 0;
 const pct = x => Math.round(x * 100) + "%";
 
+// ===== Âm thanh =====
+// Mỗi nốt: [tần số Hz, bắt đầu (giây), độ dài (giây), dạng sóng, âm lượng]. Tạo bằng Web Audio, không cần tệp.
+const SFX = {
+  tap: [[520, 0, .07, "sine", .25]],
+  flip: [[330, 0, .08, "triangle", .25], [495, .05, .1, "triangle", .25]],
+  right: [[660, 0, .13, "sine", .4], [880, .09, .26, "sine", .4]],
+  wrong: [[311, 0, .16, "triangle", .35], [233, .13, .28, "triangle", .35]],
+  done: [[523, 0, .2, "sine", .35], [659, .11, .2, "sine", .35], [784, .22, .2, "sine", .35], [1047, .33, .6, "sine", .4]],
+};
+const RISE = [0, 2, 4, 7, 9, 12]; // số nửa cung cao thêm khi đúng liên tiếp
+let audio = null, out = null, streak = 0;
+function play(name, up = 0) {
+  if (U.mute) return;
+  try {
+    if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); out = audio.createGain(); out.gain.value = .6; out.connect(audio.destination); }
+    if (audio.state !== "running") audio.resume();
+    const k = 2 ** (RISE[Math.min(up, 5)] / 12), t0 = audio.currentTime + .01;
+    for (const [f, at, len, type, v] of SFX[name]) {
+      const o = audio.createOscillator(), g = audio.createGain(), t = t0 + at;
+      o.type = type; o.frequency.value = f * k;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+      o.connect(g).connect(out); o.start(t); o.stop(t + len);
+    }
+  } catch (e) {} // máy không hỗ trợ âm thanh vẫn học bình thường
+}
+const soundBtn = () => `<button class="snd" data-a="sound" aria-pressed="${!U.mute}" aria-label="Âm thanh" title="${U.mute ? "Bật" : "Tắt"} âm thanh"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>${U.mute ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>'}</svg></button>`;
+
 // ===== Khung chung =====
 const bar = x => `<span class="bar"><i style="width:${pct(x)}"></i></span>`;
-const top_ = (mid, x) => `<div class="row sp"><button data-a="home">Trang chủ</button><span class="mute">${mid}</span></div>${x === undefined ? "" : `<div style="margin-top:12px">${bar(x)}</div>`}`;
+const top_ = (mid, x) => `<div class="row sp top"><div class="row"><button data-a="home">Trang chủ</button>${soundBtn()}</div><span class="mute">${mid}</span></div>${x === undefined ? "" : `<div style="margin-top:12px">${bar(x)}</div>`}`;
 const page = h => `<div class="band"><div class="narrow">${h}</div></div>`;
 const scopeBox = () => `<div class="seg"><select id="topic" aria-label="Chủ đề"><option value="0">Tất cả chủ đề</option>${TOPICS.map((t, i) => `<option value="${i + 1}"${U.topic === i + 1 ? " selected" : ""}>${i + 1}. ${t}</option>`).join("")}</select><label><input type="checkbox" id="core"${U.core ? " checked" : ""}>Chỉ thẻ cốt lõi</label></div>`;
 const more = c => `<p>${esc(c.e)}</p><p class="src">Tra lại: ${esc(c.r)}</p>`;
@@ -118,7 +145,7 @@ function home() {
 <button class="go" data-a="hoc-tiep">${fresh === CARDS.length ? "Bắt đầu học" : "Học tiếp"}</button>
 <label for="exam">Ngày bảo vệ <input type="date" id="exam" value="${esc(S.exam.d)}"><span>${d === null ? "Nhập ngày để lịch ôn dồn kịp" : d > 0 ? `Còn ${d} ngày` : d === 0 ? "Hôm nay" : "Đã qua"}</span></label></div>
 <div><svg class="model" id="model" role="img" aria-label="Mô hình S-O-R với 7 biến, tô theo mức đã thuộc"></svg><p class="cap">Mỗi ô đầy dần khi bạn thuộc các thẻ về biến đó. Đã thuộc ${done}/${CARDS.length} thẻ.</p></div></div></header>
-<div class="band"><div class="in"><h2>Chọn cách học</h2><div class="modes">
+<div class="band"><div class="in"><div class="row sp"><h2>Chọn cách học</h2>${soundBtn()}</div><div class="modes">
 <button data-a="v" data-v="the-lat">Thẻ lật<span>Tự nhớ, lật thẻ, tự chấm mức nhớ</span></button>
 <button data-a="v" data-v="hoc">Học<span>Chọn đáp án, rồi tự gõ khi đã quen</span></button>
 <button data-a="v" data-v="ghep-cap">Ghép cặp<span>Nối ký hiệu, ngưỡng, kết quả</span></button>
@@ -149,7 +176,7 @@ function rate(g) {
   const s = U.ses, id = s.q.shift();
   if (!s.open) { s.q.unshift(id); return; }
   if (g === 0) s.q.splice(3, 0, id); else s.n++;
-  s.open = false; grade(id, g); render();
+  s.open = false; play(s.q.length ? "tap" : "done", s.q.length ? g : 0); grade(id, g); render();
 }
 
 // ===== Học =====
@@ -174,8 +201,10 @@ function answer(v) {
   const s = U.ses, x = s.cur;
   if (!x || x.my !== null) return;
   x.my = v;
-  const missed = s.bad.includes(x.id);
-  if (right(byId.get(x.id), x)) { if (!missed) s.first++; s.n++; s.q.shift(); grade(x.id, missed ? 1 : 2); }
+  const missed = s.bad.includes(x.id), ok = right(byId.get(x.id), x);
+  streak = ok ? streak + 1 : 0;
+  play(ok ? "right" : "wrong", ok ? streak - 1 : 0);
+  if (ok) { if (!missed) s.first++; s.n++; s.q.shift(); grade(x.id, missed ? 1 : 2); }
   else { if (!missed) s.bad.push(x.id); s.q.push(s.q.shift()); grade(x.id, 0); }
   render();
 }
@@ -197,11 +226,11 @@ function pair(side, i) {
   const m = U.match, v = m[side][i], ans = Object.fromEntries(PAIRS[U.set]);
   if (!m.t0) m.t0 = now();
   m.miss = null;
-  if (!m.sel || m.sel[0] === side) m.sel = [side, v];
+  if (!m.sel || m.sel[0] === side) { m.sel = [side, v]; play("tap"); }
   else {
     const p = { [side]: v, [m.sel[0]]: m.sel[1] };
     m.sel = null;
-    if (ans[p.l] === p.r) m.hit.push(p.l); else { m.miss = p; m.err++; }
+    if (ans[p.l] === p.r) { m.hit.push(p.l); play(m.hit.length === 6 ? "done" : "right", m.hit.length === 6 ? 0 : m.hit.length - 1); } else { m.miss = p; m.err++; play("wrong"); }
     if (m.hit.length === 6) { m.t = now() - m.t0; S.best[U.set] = Math.min(Math.round(m.t / 1000) || 1, S.best[U.set] || Infinity); }
   }
   save(); render();
@@ -215,7 +244,7 @@ function newTest(n) {
   const q = mix(ids).map(id => ({ id, o: mix([byId.get(id).a, ...byId.get(id).w]), my: null }));
   U.test = { q, i: 0, end: now() + n * 45000, done: false }; save(); render(); scrollTo(0, 0);
 }
-function submit() { const t = U.test; if (!t || t.done) return; t.done = true; t.i = 0; for (const x of t.q) if (x.my !== null) grade(x.id, x.my === byId.get(x.id).a ? 2 : 0); save(); if (U.view === "thi-thu") { render(); scrollTo(0, 0); } }
+function submit() { const t = U.test; if (!t || t.done) return; t.done = true; t.i = 0; play("done"); for (const x of t.q) if (x.my !== null) grade(x.id, x.my === byId.get(x.id).a ? 2 : 0); save(); if (U.view === "thi-thu") { render(); scrollTo(0, 0); } }
 function exam() {
   const t = U.test;
   if (!t) return page(`${top_("Thi thử")}<h1 style="margin:22px 0 10px;font-size:clamp(26px,4vw,38px)">Thi thử</h1><p>Câu hỏi trải đều 8 chủ đề. Đáp án chỉ hiện sau khi nộp bài.</p>
@@ -291,17 +320,18 @@ function render() {
 let sure = 0;
 const ACT = {
   home: () => go(""),
+  sound: (d, b) => { U.mute = !U.mute; save(); play("tap"); b.outerHTML = soundBtn(); document.querySelector(".snd").focus(); },
   "hoc-tiep": () => go("hoc", { topic: 0, fresh: !(U.ses?.k === "hoc" && U.ses.cur) }),
   v: d => go(d.v, { ...(d.t ? { topic: +d.t } : {}), fresh: !!(d.new || d.t) }),
   topic: d => go("chu-de-" + d.t),
-  flip: () => { U.ses.open = true; save(); render(); },
+  flip: () => { U.ses.open = true; play("flip"); save(); render(); },
   rate: d => rate(+d.g),
   opt: d => answer(U.ses.cur.o[+d.i]),
   dunno: () => answer(""),
-  next: () => { const s = U.ses; s.cur = s.q.length ? ask(s.q[0]) : null; save(); render(); scrollTo(0, 0); },
+  next: () => { const s = U.ses; s.cur = s.q.length ? ask(s.q[0]) : null; if (!s.cur) play("done"); save(); render(); scrollTo(0, 0); },
   pair: d => pair(d.s, +d.i),
   test: d => newTest(+d.n),
-  mark: d => { const x = U.test.q[U.test.i]; x.my = x.o[+d.i]; save(); render(); document.querySelector(`[data-a=mark][data-i="${d.i}"]`)?.focus(); },
+  mark: d => { const x = U.test.q[U.test.i]; x.my = x.o[+d.i]; play("tap"); save(); render(); document.querySelector(`[data-a=mark][data-i="${d.i}"]`)?.focus(); },
   move: d => { U.test.i += +d.d; save(); render(); scrollTo(0, 0); },
   submit: () => submit(),
   retest: () => { U.test = null; save(); render(); scrollTo(0, 0); },

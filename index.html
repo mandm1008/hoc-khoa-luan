@@ -40,6 +40,8 @@ button:disabled{opacity:.5;cursor:default}
 .cap{font-size:14px;margin-top:6px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sp{justify-content:space-between}
+.top{flex-wrap:nowrap}.top .row{flex:none}.top>.mute{text-align:end}
+.snd{width:48px;padding:0;display:grid;place-items:center}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0 clamp(28px,4vw,48px)}
 .modes button{text-align:start;padding:16px 18px;background:var(--soft);border-color:transparent;font-size:17px;line-height:1.35}
 .modes span{display:block;font-weight:400;font-size:14px;color:var(--mute);margin-top:4px}
