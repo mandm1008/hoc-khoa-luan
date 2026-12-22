@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học thuộc khóa luận</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Trang học thuộc khóa luận về lựa chọn giao hàng xe điện của Gen Z, gồm khoảng 300 thẻ trong 8 chủ đề. Người học lật thẻ và tự chấm, trả lời trắc nghiệm rồi tự gõ đáp án, ghép cặp, thi thử có giờ, và xem sơ đồ mô hình 7 biến với các chỉ số PLS-SEM. Nền trắng và xanh lá đậm, dùng được trên điện thoại. Tên gọi khác: flashcard, quiz, ôn thi, thẻ ghi nhớ ngắt quãng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1512);--ink:light-dark(#10231c,#e9f3ee);--mute:light-dark(#52665d,#9db3a9);--soft:light-dark(#eaf5ef,#14251f);--line:light-dark(#cfe0d7,#294138);--green:light-dark(#0a7a4b,#4fd19a);--on:light-dark(#fff,#06231a);--deep:light-dark(#075037,#0a2c21);--sun:#ffd24a;--bad:light-dark(#c0362c,#ff8f84);--badbg:light-dark(#fdecea,#3a1a18);--okbg:light-dark(#e0f5ea,#113427)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.in{max-width:1120px;margin:0 auto}
+.narrow{max-width:760px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.12;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(21px,2.6vw,27px);line-height:1.25;font-weight:700}
+h3{font-size:17px;font-weight:700}
+button,select,input{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:8px 16px}
+button{cursor:pointer;font-weight:600}
+button:hover:not(:disabled){border-color:var(--green)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.go{background:var(--green);border-color:var(--green);color:var(--on)}
+.hero{background:var(--deep);color:#f4fbf7}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#c5e2d5}
+.due{font-size:clamp(17px,2vw,20px);margin-top:12px}
+.due b{color:var(--sun);font-size:1.5em}
+.hero .go{background:var(--sun);border-color:var(--sun);color:#1b2a10;font-size:18px;min-height:54px;padding:10px 30px;margin:20px 0 22px}
+.hero input{background:#0e6244;border-color:#2f8a66;color:#fff;color-scheme:dark}
+.hero label{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:15px;color:#c5e2d5}
+.model{width:100%;display:block}
+.model text{font-family:inherit;font-weight:700;pointer-events:none}
+.model [data-a]{cursor:pointer}
+.cap{font-size:14px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{justify-content:space-between}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0 clamp(28px,4vw,48px)}
+.modes button{text-align:start;padding:16px 18px;background:var(--soft);border-color:transparent;font-size:17px;line-height:1.35}
+.modes span{display:block;font-weight:400;font-size:14px;color:var(--mute);margin-top:4px}
+.topics{display:grid;margin-top:12px;border-top:1.5px solid var(--line)}
+.topics button{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 118px;gap:6px 20px;align-items:center;text-align:start;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:14px 4px}
+.topics button:hover{background:var(--soft)}
+.topics small,.mute{color:var(--mute);font-weight:400;font-size:14px}
+.topics small{text-align:end}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;display:block}
+.bar i{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .3s}
+.seg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.seg input{min-height:0;width:20px;height:20px;accent-color:var(--green)}
+.card{background:var(--soft);border-radius:22px;padding:clamp(20px,3.6vw,38px);margin:16px 0}
+.card.flash{min-height:min(330px,48vh);display:flex;flex-direction:column;justify-content:center;gap:18px}
+.card.turn{animation:turn .28s ease-out}
+@keyframes turn{from{transform:perspective(1200px) rotateX(-55deg);opacity:.3}}
+.ans{font-size:clamp(20px,2.5vw,25px);line-height:1.35;font-weight:700;color:var(--green)}
+.exp{border-top:1.5px solid var(--line);padding-top:16px;display:grid;gap:8px;max-width:70ch}
+.src{font-size:14px;color:var(--mute)}
+.opts{display:grid;gap:10px;margin-top:20px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:start;font-weight:400;line-height:1.45;padding:12px 14px}
+.opt b{flex:none;width:28px;height:28px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-size:14px}
+.opt:disabled{opacity:1}
+.opt.on{border-color:var(--green);background:var(--okbg)}
+.opt.ok{border-color:var(--green);background:var(--okbg)}.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt em{font-style:normal;font-weight:700;margin-inline-start:auto;font-size:14px;flex:none}
+.opt.ok em{color:var(--green)}.opt.no em{color:var(--bad)}
+.verdict{font-weight:700;font-size:18px}.verdict.ok{color:var(--green)}.verdict.no{color:var(--bad)}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rate button{padding:10px 4px;line-height:1.3}
+.rate span{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.big{width:100%;min-height:54px;font-size:18px}
+form.type{display:flex;gap:10px;margin-top:20px}form.type input{flex:1;font-size:19px}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.pairs button{width:100%;min-height:62px;padding:8px 12px;line-height:1.35;overflow-wrap:break-word}
+.pairs .sel{background:var(--sun);border-color:var(--sun);color:#1b2a10}
+.pairs .hit{background:var(--okbg);border-color:var(--green);color:var(--green)}
+.pairs .miss{background:var(--badbg);border-color:var(--bad)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px 18px;margin:16px 0}
+.kv div{border-top:1.5px solid var(--line);padding-top:8px}
+.kv span{display:block;font-size:14px;color:var(--mute)}
+.kv b,.n{font-size:20px;font-variant-numeric:tabular-nums}
+.n{min-height:32px;padding:0 14px;border-radius:8px;border-style:dashed}
+.items{display:grid;gap:14px;margin-top:12px}
+.items div p:last-child{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chips button{padding:6px 14px;font-size:15px}.chips .on{background:var(--green);border-color:var(--green);color:var(--on)}
+details{border-bottom:1.5px solid var(--line)}
+summary{cursor:pointer;padding:13px 4px;display:flex;gap:12px;align-items:baseline;min-height:44px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary i{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);align-self:center}
+summary i.a{border-color:var(--green)}summary i.b{background:var(--green);border-color:var(--green)}
+details>div{padding:0 4px 18px 28px;display:grid;gap:8px}
+.score{font-size:clamp(44px,8vw,72px);font-weight:800;line-height:1;color:var(--green)}
+footer{font-size:14px;color:var(--mute);margin-top:32px;display:grid;gap:10px}
+footer button{font-size:14px;justify-self:start}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}.topics button{grid-template-columns:minmax(0,1fr) auto}.topics .bar{grid-row:2;grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="main"><div class="band"><p>Đang mở bộ thẻ…</p></div></main>
+<script src="data.js"></script>
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
