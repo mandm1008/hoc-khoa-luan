@@ -99,11 +99,13 @@ const SFX = {
   done: [[523, 0, .2, "sine", .35], [659, .11, .2, "sine", .35], [784, .22, .2, "sine", .35], [1047, .33, .6, "sine", .4]],
 };
 const RISE = [0, 2, 4, 7, 9, 12]; // số nửa cung cao thêm khi đúng liên tiếp
+// Khuếch đại rồi ép đỉnh dưới 0,9: tiếng to đều, nhiều nốt chồng nhau cũng không vỡ.
+const LOUD = Float32Array.from({ length: 1025 }, (_, i) => .9 * Math.tanh(4 * (i / 512 - 1)));
 let audio = null, out = null, streak = 0;
 function play(name, up = 0) {
   if (U.mute) return;
   try {
-    if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); out = audio.createGain(); out.gain.value = .6; out.connect(audio.destination); }
+    if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); out = audio.createWaveShaper(); out.curve = LOUD; out.connect(audio.destination); }
     if (audio.state !== "running") audio.resume();
     const k = 2 ** (RISE[Math.min(up, 5)] / 12), t0 = audio.currentTime + .01;
     for (const [f, at, len, type, v] of SFX[name]) {
